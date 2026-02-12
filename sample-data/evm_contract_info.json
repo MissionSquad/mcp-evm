@@ -1,0 +1,19 @@
+{
+  "isContract": true,
+  "fingerprint": "4c2215438ccc25df21a97a961c524dc85b7e99566b45f1b96ad34f36e07f716e",
+  "contractType": {
+    "name": "NFT",
+    "metadata": true,
+    "baseUri": false,
+    "enumeration": true,
+    "tokenUri": true,
+    "receive": ["ERC721"],
+    "standards": ["ERC721"]
+  },
+  "properties": {
+    "type": "ERC721",
+    "name": "PudgyPenguins",
+    "symbol": "PPG",
+    "totalSupply": "8888"
+  }
+}

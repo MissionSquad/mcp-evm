@@ -1,6 +1,6 @@
 # @missionsquad/mcp-evm
 
-MCP server for Ethereum Virtual Machine (EVM) RPC APIs, powered by `evmdecoder` and `@missionsquad/fastmcp`.
+MCP server for Ethereum Virtual Machine (EVM) RPC APIs, powered by `evmdecoder`.
 
 This server exposes curated EVM read/decoding tools for LLM clients while keeping RPC endpoints hidden from tool schemas.
 
@@ -40,6 +40,25 @@ Notes:
 - `initialize` is not exposed as a tool; decoder initialization is internal.
 - High-volume/batch tools and raw processing utilities are intentionally not exposed.
 - `evm_get_pending_transactions` defaults to `decode: false` to reduce response size.
+
+## Sample Data
+
+Sample payloads for a subset of tools are available in [`sample-data/`](sample-data/).  
+Not every tool currently has sample data.
+
+Available samples:
+
+- `evm_contract_info`: [`sample-data/evm_contract_info.json`](sample-data/evm_contract_info.json)
+- `evm_decode_function_call`: [`sample-data/evm_decode_function_call.json`](sample-data/evm_decode_function_call.json)
+- `evm_decode_function_call_v2`: [`sample-data/evm_decode_function_call_v2.json`](sample-data/evm_decode_function_call_v2.json)
+- `evm_get_block`:
+  - decoded: [`sample-data/evm_get_block(decode).json`](sample-data/evm_get_block%28decode%29.json)
+  - raw: [`sample-data/evm_get_block(raw).json`](sample-data/evm_get_block%28raw%29.json)
+- `evm_get_slim_block`: [`sample-data/evm_get_slim_block.json`](sample-data/evm_get_slim_block.json)
+- `evm_get_transaction`: [`sample-data/evm_get_transaction.json`](sample-data/evm_get_transaction.json)
+- `evm_get_transaction_receipt`: [`sample-data/evm_get_transaction_receipt.json`](sample-data/evm_get_transaction_receipt.json)
+- `evm_get_internal_transaction`: [`sample-data/evm_get_internal_transaction.json`](sample-data/evm_get_internal_transaction.json)
+- `evm_get_fee_history`: [`sample-data/get_fee_history.json`](sample-data/get_fee_history.json)
 
 ## Requirements
 
@@ -120,6 +139,9 @@ Parameters:
 - `input: string`
 - `address?: string`
 
+Sample:
+- [`sample-data/evm_decode_function_call.json`](sample-data/evm_decode_function_call.json)
+
 ### `evm_decode_function_call_v2`
 Decode function input and include contract info.
 
@@ -127,11 +149,17 @@ Parameters:
 - `input: string`
 - `address?: string`
 
+Sample:
+- [`sample-data/evm_decode_function_call_v2.json`](sample-data/evm_decode_function_call_v2.json)
+
 ### `evm_contract_info`
 Classify/inspect a contract address.
 
 Parameters:
 - `address: string`
+
+Sample:
+- [`sample-data/evm_contract_info.json`](sample-data/evm_contract_info.json)
 
 ### `evm_get_block`
 Get block with decoded transactions by default.
@@ -140,12 +168,19 @@ Parameters:
 - `blockNumber: number`
 - `decode?: boolean` (default `true`)
 
+Samples:
+- decoded: [`sample-data/evm_get_block(decode).json`](sample-data/evm_get_block%28decode%29.json)
+- raw: [`sample-data/evm_get_block(raw).json`](sample-data/evm_get_block%28raw%29.json)
+
 ### `evm_get_slim_block`
 Get slim block.
 
 Parameters:
 - `blockNumber: number`
 - `raw?: boolean` (default `true`)
+
+Sample:
+- [`sample-data/evm_get_slim_block.json`](sample-data/evm_get_slim_block.json)
 
 ### `evm_get_slim_block_by_hash`
 Get slim block by hash.
@@ -181,6 +216,9 @@ Parameters:
 - `hash: string`
 - `decode?: boolean` (default `true`)
 
+Sample:
+- [`sample-data/evm_get_transaction.json`](sample-data/evm_get_transaction.json)
+
 ### `evm_get_transaction_receipt`
 Get transaction receipt.
 
@@ -188,12 +226,18 @@ Parameters:
 - `hash: string`
 - `decode?: boolean` (default `true`)
 
+Sample:
+- [`sample-data/evm_get_transaction_receipt.json`](sample-data/evm_get_transaction_receipt.json)
+
 ### `evm_get_internal_transaction`
 Get internal trace for one transaction.
 
 Parameters:
 - `hash: string`
 - `decode?: boolean` (default `true`)
+
+Sample:
+- [`sample-data/evm_get_internal_transaction.json`](sample-data/evm_get_internal_transaction.json)
 
 ### `evm_get_internal_transactions_by_block`
 Get internal traces by block number.
@@ -208,6 +252,9 @@ Get fee history.
 Parameters:
 - `blockCount: number`
 - `blockTarget: number`
+
+Sample:
+- [`sample-data/get_fee_history.json`](sample-data/get_fee_history.json)
 
 ### `evm_get_latest_block_number`
 Get latest block number.
@@ -332,6 +379,11 @@ If you want local ABI matching, set `EVM_ABI_DIRECTORY` to an existing folder or
 
 ### Large responses
 Use slim/single-item tools and keep decode flags intentional. `evm_get_pending_transactions` defaults to `decode: false` for this reason.
+
+## About Mission Squad
+
+[Mission Squad](https://missionsquad.ai) provides a platform for building and running AI agents with production-ready tooling, including MCP server integrations like this one.  
+You can configure MCP servers, connect external systems, and create specialized agents quickly without rebuilding core infrastructure each time.
 
 ## License
 

@@ -1,0 +1,58 @@
+[
+  {
+    "removed": false,
+    "logIndex": 0,
+    "blockNumber": 24438850,
+    "blockHash": "0xb9f86bb2532cfcfc3118422a1fc129d29bcfeef1e989b08df3629da7a7bba97f",
+    "transactionHash": "0x64335a80bef3b34a53017cb9752b0104fda8ba3536fa9f2370219cf7835c92bd",
+    "transactionIndex": 1,
+    "address": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+    "data": "0x000000000000000000000000000000000000000000000000000000002e2819e0",
+    "topics": [
+      "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+      "0x00000000000000000000000063c5c270acdcea542789dcfb2af73f9811acf5fd",
+      "0x000000000000000000000000e17eff36d88df136529764b2517e9c8cc6113f4f"
+    ],
+    "addressInfo": {
+      "isContract": true,
+      "fingerprint": "7d717e88029bfbaa2e4accf1744212137ebf1208b3ee4c73f7d47fdbdb4e2f70",
+      "contractName": "usdt",
+      "contractType": {
+        "name": "Token",
+        "standards": ["ERC20"]
+      },
+      "properties": {
+        "type": "ERC20",
+        "name": "Tether USD",
+        "symbol": "USDT",
+        "decimals": 6
+      }
+    },
+    "event": {
+      "name": "Transfer",
+      "signature": "Transfer(address,address,uint256)",
+      "params": [
+        {
+          "name": "from",
+          "type": "address",
+          "value": "0x63c5c270aCDcea542789dcfB2af73f9811aCf5fD"
+        },
+        {
+          "name": "to",
+          "type": "address",
+          "value": "0xe17eFf36D88DF136529764B2517e9C8Cc6113F4F"
+        },
+        {
+          "name": "value",
+          "type": "uint256",
+          "value": 774380000
+        }
+      ],
+      "args": {
+        "from": "0x63c5c270aCDcea542789dcfB2af73f9811aCf5fD",
+        "to": "0xe17eFf36D88DF136529764B2517e9C8Cc6113F4F",
+        "value": 774380000
+      }
+    }
+  }
+]

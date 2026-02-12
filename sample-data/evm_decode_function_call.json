@@ -1,0 +1,38 @@
+{
+  "name": "swapExactETHForTokens",
+  "signature": "swapExactETHForTokens(uint256,address[],address,uint256)",
+  "params": [
+    {
+      "name": "amountOutMin",
+      "type": "uint256",
+      "value": "244350857220037158969430063"
+    },
+    {
+      "name": "path",
+      "type": "address[]",
+      "value": [
+        "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+        "0x300fE9C923c41A29a4D68c72CA86f2c09c93a8b4"
+      ]
+    },
+    {
+      "name": "to",
+      "type": "address",
+      "value": "0xBF334390485D31e37D9942306cdb692c0e1DB5C4"
+    },
+    {
+      "name": "deadline",
+      "type": "uint256",
+      "value": 1770877933
+    }
+  ],
+  "args": {
+    "amountOutMin": "244350857220037158969430063",
+    "path": [
+      "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+      "0x300fE9C923c41A29a4D68c72CA86f2c09c93a8b4"
+    ],
+    "to": "0xBF334390485D31e37D9942306cdb692c0e1DB5C4",
+    "deadline": 1770877933
+  }
+}

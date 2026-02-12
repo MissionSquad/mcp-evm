@@ -2,6 +2,9 @@
 
 import { FastMCP } from '@missionsquad/fastmcp'
 import { registerEvmTools } from './tools.js'
+import { routeConsoleStdoutToStderr } from './stdio-safe-console.js'
+
+routeConsoleStdoutToStderr()
 
 const server = new FastMCP<undefined>({
   name: 'mcp-evm',
