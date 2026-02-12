@@ -1,0 +1,531 @@
+{
+  "hash": "0xbc083d7445f3805c9d2ef95a6c4b1f30e5d71ecbace1296e832a8ba831033fba",
+  "from": "0x9e368b4B8fB323f3BB9773CF6cd46bf781C6320a",
+  "gas": 300000,
+  "gasUsed": 152275,
+  "value": 0,
+  "type": "CALL",
+  "to": "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D",
+  "input": "0x791ac9470000000000000000000000000000000000000000000000000001ba98073a22eb000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000e0e879c697b5f9dd15a101aec67f5f46e58df6bb00000000000000000000000000000000000000000000000000000000698d779f0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000d70df5ef947e9361191074920ebab122e4754785000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+  "calls": [
+    {
+      "from": "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D",
+      "gas": 268101,
+      "gasUsed": 68004,
+      "value": 0,
+      "type": "CALL",
+      "to": "0xd70dF5EF947E9361191074920EbAB122e4754785",
+      "input": "0x23b872dd0000000000000000000000009e368b4b8fb323f3bb9773cf6cd46bf781c6320a000000000000000000000000e149cc9a83eeeba5b0932490576d89b5fcf380d90000000000000000000000000000000000000000000000000001ba98073a22eb",
+      "calls": [
+        {
+          "from": "0xd70dF5EF947E9361191074920EbAB122e4754785",
+          "gas": 2300,
+          "gasUsed": 2265,
+          "value": 0,
+          "type": "CALL",
+          "to": "0x9b06A7CaE08Fea5461bBD2f93250F3ca19CD2b4f",
+          "input": "0x"
+        }
+      ],
+      "decoded": {
+        "name": "transferFrom",
+        "signature": "transferFrom(address,address,uint256)",
+        "params": [
+          {
+            "name": "_from",
+            "type": "address",
+            "value": "0x9e368b4B8fB323f3BB9773CF6cd46bf781C6320a"
+          },
+          {
+            "name": "_to",
+            "type": "address",
+            "value": "0xe149Cc9A83EEeba5b0932490576d89b5FcF380d9"
+          },
+          {
+            "name": "_value",
+            "type": "uint256",
+            "value": 486637095756523
+          }
+        ],
+        "args": {
+          "_from": "0x9e368b4B8fB323f3BB9773CF6cd46bf781C6320a",
+          "_to": "0xe149Cc9A83EEeba5b0932490576d89b5FcF380d9",
+          "_value": 486637095756523
+        }
+      },
+      "contractInfo": {
+        "isContract": true,
+        "fingerprint": "ea7f2359267ce3919e7f510043163317bdcfe870f5ed5625975e71e0658a4ba2",
+        "contractType": {
+          "name": "Token",
+          "standards": ["ERC20"]
+        },
+        "properties": {
+          "type": "ERC20",
+          "name": "The Big Dog",
+          "symbol": "BigDog",
+          "decimals": 9
+        }
+      }
+    },
+    {
+      "from": "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D",
+      "gas": 196978,
+      "gasUsed": 2504,
+      "value": 0,
+      "type": "STATICCALL",
+      "to": "0xe149Cc9A83EEeba5b0932490576d89b5FcF380d9",
+      "input": "0x0902f1ac",
+      "decoded": {
+        "name": "getReserves",
+        "signature": "getReserves()",
+        "params": [],
+        "args": {}
+      },
+      "contractInfo": {
+        "isContract": true,
+        "fingerprint": "fc4d24b0a1d1e140b3c92273f79206712c4cc1ec10459f5653e79fff43bf98fb",
+        "contractType": {
+          "name": "TokenPair",
+          "standards": ["ERC20"]
+        },
+        "properties": {
+          "type": "ERC20 TokenPair",
+          "name": "Uniswap V2",
+          "symbol": "UNI-V2",
+          "decimals": 18,
+          "token0": {
+            "address": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+            "info": {
+              "isContract": true,
+              "fingerprint": "f4dfb661c6df10d69003c66b2ff395547a6306ff0b621e6daab91f864d51238a",
+              "contractName": "CanonicalWETH",
+              "contractType": {
+                "name": "Token",
+                "standards": ["ERC20"]
+              },
+              "properties": {
+                "type": "ERC20",
+                "name": "Wrapped Ether",
+                "symbol": "WETH",
+                "decimals": 18
+              }
+            }
+          },
+          "token1": {
+            "address": "0xd70dF5EF947E9361191074920EbAB122e4754785",
+            "info": {
+              "isContract": true,
+              "fingerprint": "ea7f2359267ce3919e7f510043163317bdcfe870f5ed5625975e71e0658a4ba2",
+              "contractType": {
+                "name": "Token",
+                "standards": ["ERC20"]
+              },
+              "properties": {
+                "type": "ERC20",
+                "name": "The Big Dog",
+                "symbol": "BigDog",
+                "decimals": 9
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "from": "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D",
+      "gas": 193992,
+      "gasUsed": 554,
+      "value": 0,
+      "type": "STATICCALL",
+      "to": "0xd70dF5EF947E9361191074920EbAB122e4754785",
+      "input": "0x70a08231000000000000000000000000e149cc9a83eeeba5b0932490576d89b5fcf380d9",
+      "decoded": {
+        "name": "balanceOf",
+        "signature": "balanceOf(address)",
+        "params": [
+          {
+            "name": "_owner",
+            "type": "address",
+            "value": "0xe149Cc9A83EEeba5b0932490576d89b5FcF380d9"
+          }
+        ],
+        "args": {
+          "_owner": "0xe149Cc9A83EEeba5b0932490576d89b5FcF380d9"
+        }
+      },
+      "contractInfo": {
+        "isContract": true,
+        "fingerprint": "ea7f2359267ce3919e7f510043163317bdcfe870f5ed5625975e71e0658a4ba2",
+        "contractType": {
+          "name": "Token",
+          "standards": ["ERC20"]
+        },
+        "properties": {
+          "type": "ERC20",
+          "name": "The Big Dog",
+          "symbol": "BigDog",
+          "decimals": 9
+        }
+      }
+    },
+    {
+      "from": "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D",
+      "gas": 191901,
+      "gasUsed": 64873,
+      "value": 0,
+      "type": "CALL",
+      "to": "0xe149Cc9A83EEeba5b0932490576d89b5FcF380d9",
+      "input": "0x022c0d9f0000000000000000000000000000000000000000000000000e4b49407b513d8b00000000000000000000000000000000000000000000000000000000000000000000000000000000000000007a250d5630b4cf539739df2c5dacb4c659f2488d00000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000000",
+      "calls": [
+        {
+          "from": "0xe149Cc9A83EEeba5b0932490576d89b5FcF380d9",
+          "gas": 175737,
+          "gasUsed": 29962,
+          "value": 0,
+          "type": "CALL",
+          "to": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+          "input": "0xa9059cbb0000000000000000000000007a250d5630b4cf539739df2c5dacb4c659f2488d0000000000000000000000000000000000000000000000000e4b49407b513d8b",
+          "decoded": {
+            "name": "transfer",
+            "signature": "transfer(address,uint256)",
+            "params": [
+              {
+                "name": "dst",
+                "type": "address",
+                "value": "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D"
+              },
+              {
+                "name": "wad",
+                "type": "uint256",
+                "value": "1029997481079946635"
+              }
+            ],
+            "args": {
+              "dst": "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D",
+              "wad": "1029997481079946635"
+            }
+          },
+          "contractInfo": {
+            "isContract": true,
+            "fingerprint": "f4dfb661c6df10d69003c66b2ff395547a6306ff0b621e6daab91f864d51238a",
+            "contractName": "CanonicalWETH",
+            "contractType": {
+              "name": "Token",
+              "standards": ["ERC20"]
+            },
+            "properties": {
+              "type": "ERC20",
+              "name": "Wrapped Ether",
+              "symbol": "WETH",
+              "decimals": 18
+            }
+          }
+        },
+        {
+          "from": "0xe149Cc9A83EEeba5b0932490576d89b5FcF380d9",
+          "gas": 145622,
+          "gasUsed": 534,
+          "value": 0,
+          "type": "STATICCALL",
+          "to": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+          "input": "0x70a08231000000000000000000000000e149cc9a83eeeba5b0932490576d89b5fcf380d9",
+          "decoded": {
+            "name": "balanceOf",
+            "signature": "balanceOf(address)",
+            "params": [
+              {
+                "name": "",
+                "type": "address",
+                "value": "0xe149Cc9A83EEeba5b0932490576d89b5FcF380d9"
+              }
+            ],
+            "args": {
+              "": "0xe149Cc9A83EEeba5b0932490576d89b5FcF380d9"
+            }
+          },
+          "contractInfo": {
+            "isContract": true,
+            "fingerprint": "f4dfb661c6df10d69003c66b2ff395547a6306ff0b621e6daab91f864d51238a",
+            "contractName": "CanonicalWETH",
+            "contractType": {
+              "name": "Token",
+              "standards": ["ERC20"]
+            },
+            "properties": {
+              "type": "ERC20",
+              "name": "Wrapped Ether",
+              "symbol": "WETH",
+              "decimals": 18
+            }
+          }
+        },
+        {
+          "from": "0xe149Cc9A83EEeba5b0932490576d89b5FcF380d9",
+          "gas": 144691,
+          "gasUsed": 554,
+          "value": 0,
+          "type": "STATICCALL",
+          "to": "0xd70dF5EF947E9361191074920EbAB122e4754785",
+          "input": "0x70a08231000000000000000000000000e149cc9a83eeeba5b0932490576d89b5fcf380d9",
+          "decoded": {
+            "name": "balanceOf",
+            "signature": "balanceOf(address)",
+            "params": [
+              {
+                "name": "_owner",
+                "type": "address",
+                "value": "0xe149Cc9A83EEeba5b0932490576d89b5FcF380d9"
+              }
+            ],
+            "args": {
+              "_owner": "0xe149Cc9A83EEeba5b0932490576d89b5FcF380d9"
+            }
+          },
+          "contractInfo": {
+            "isContract": true,
+            "fingerprint": "ea7f2359267ce3919e7f510043163317bdcfe870f5ed5625975e71e0658a4ba2",
+            "contractType": {
+              "name": "Token",
+              "standards": ["ERC20"]
+            },
+            "properties": {
+              "type": "ERC20",
+              "name": "The Big Dog",
+              "symbol": "BigDog",
+              "decimals": 9
+            }
+          }
+        }
+      ],
+      "decoded": {
+        "name": "swap",
+        "signature": "swap(uint256,uint256,address,bytes)",
+        "params": [
+          {
+            "name": "amount0Out",
+            "type": "uint256",
+            "value": "1029997481079946635"
+          },
+          {
+            "name": "amount1Out",
+            "type": "uint256",
+            "value": 0
+          },
+          {
+            "name": "to",
+            "type": "address",
+            "value": "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D"
+          },
+          {
+            "name": "data",
+            "type": "bytes",
+            "value": null
+          }
+        ],
+        "args": {
+          "amount0Out": "1029997481079946635",
+          "amount1Out": 0,
+          "to": "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D",
+          "data": null
+        }
+      },
+      "contractInfo": {
+        "isContract": true,
+        "fingerprint": "fc4d24b0a1d1e140b3c92273f79206712c4cc1ec10459f5653e79fff43bf98fb",
+        "contractType": {
+          "name": "TokenPair",
+          "standards": ["ERC20"]
+        },
+        "properties": {
+          "type": "ERC20 TokenPair",
+          "name": "Uniswap V2",
+          "symbol": "UNI-V2",
+          "decimals": 18,
+          "token0": {
+            "address": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+            "info": {
+              "isContract": true,
+              "fingerprint": "f4dfb661c6df10d69003c66b2ff395547a6306ff0b621e6daab91f864d51238a",
+              "contractName": "CanonicalWETH",
+              "contractType": {
+                "name": "Token",
+                "standards": ["ERC20"]
+              },
+              "properties": {
+                "type": "ERC20",
+                "name": "Wrapped Ether",
+                "symbol": "WETH",
+                "decimals": 18
+              }
+            }
+          },
+          "token1": {
+            "address": "0xd70dF5EF947E9361191074920EbAB122e4754785",
+            "info": {
+              "isContract": true,
+              "fingerprint": "ea7f2359267ce3919e7f510043163317bdcfe870f5ed5625975e71e0658a4ba2",
+              "contractType": {
+                "name": "Token",
+                "standards": ["ERC20"]
+              },
+              "properties": {
+                "type": "ERC20",
+                "name": "The Big Dog",
+                "symbol": "BigDog",
+                "decimals": 9
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "from": "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D",
+      "gas": 127580,
+      "gasUsed": 534,
+      "value": 0,
+      "type": "STATICCALL",
+      "to": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+      "input": "0x70a082310000000000000000000000007a250d5630b4cf539739df2c5dacb4c659f2488d",
+      "decoded": {
+        "name": "balanceOf",
+        "signature": "balanceOf(address)",
+        "params": [
+          {
+            "name": "",
+            "type": "address",
+            "value": "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D"
+          }
+        ],
+        "args": {
+          "": "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D"
+        }
+      },
+      "contractInfo": {
+        "isContract": true,
+        "fingerprint": "f4dfb661c6df10d69003c66b2ff395547a6306ff0b621e6daab91f864d51238a",
+        "contractName": "CanonicalWETH",
+        "contractType": {
+          "name": "Token",
+          "standards": ["ERC20"]
+        },
+        "properties": {
+          "type": "ERC20",
+          "name": "Wrapped Ether",
+          "symbol": "WETH",
+          "decimals": 18
+        }
+      }
+    },
+    {
+      "from": "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D",
+      "gas": 126630,
+      "gasUsed": 9223,
+      "value": 0,
+      "type": "CALL",
+      "to": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+      "input": "0x2e1a7d4d0000000000000000000000000000000000000000000000000e4b49407b513d8b",
+      "calls": [
+        {
+          "from": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+          "gas": 2300,
+          "gasUsed": 83,
+          "value": "1029997481079946635",
+          "type": "CALL",
+          "to": "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D",
+          "input": "0x"
+        }
+      ],
+      "decoded": {
+        "name": "withdraw",
+        "signature": "withdraw(uint256)",
+        "params": [
+          {
+            "name": "wad",
+            "type": "uint256",
+            "value": "1029997481079946635"
+          }
+        ],
+        "args": {
+          "wad": "1029997481079946635"
+        }
+      },
+      "contractInfo": {
+        "isContract": true,
+        "fingerprint": "f4dfb661c6df10d69003c66b2ff395547a6306ff0b621e6daab91f864d51238a",
+        "contractName": "CanonicalWETH",
+        "contractType": {
+          "name": "Token",
+          "standards": ["ERC20"]
+        },
+        "properties": {
+          "type": "ERC20",
+          "name": "Wrapped Ether",
+          "symbol": "WETH",
+          "decimals": 18
+        }
+      }
+    },
+    {
+      "from": "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D",
+      "gas": 108090,
+      "gasUsed": 0,
+      "value": "1029997481079946635",
+      "type": "CALL",
+      "to": "0xe0e879c697b5f9dd15A101aec67f5f46E58dF6bb",
+      "input": "0x"
+    }
+  ],
+  "decoded": {
+    "name": "swapExactTokensForETHSupportingFeeOnTransferTokens",
+    "signature": "swapExactTokensForETHSupportingFeeOnTransferTokens(uint256,uint256,address[],address,uint256)",
+    "params": [
+      {
+        "name": "amountIn",
+        "type": "uint256",
+        "value": 486637095756523
+      },
+      {
+        "name": "amountOutMin",
+        "type": "uint256",
+        "value": 0
+      },
+      {
+        "name": "path",
+        "type": "address[]",
+        "value": [
+          "0xd70dF5EF947E9361191074920EbAB122e4754785",
+          "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"
+        ]
+      },
+      {
+        "name": "to",
+        "type": "address",
+        "value": "0xe0e879c697b5f9dd15A101aec67f5f46E58dF6bb"
+      },
+      {
+        "name": "deadline",
+        "type": "uint256",
+        "value": 1770878879
+      }
+    ],
+    "args": {
+      "amountIn": 486637095756523,
+      "amountOutMin": 0,
+      "path": [
+        "0xd70dF5EF947E9361191074920EbAB122e4754785",
+        "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"
+      ],
+      "to": "0xe0e879c697b5f9dd15A101aec67f5f46E58dF6bb",
+      "deadline": 1770878879
+    }
+  },
+  "contractInfo": {
+    "isContract": true,
+    "fingerprint": "570a0769f3ba8907f6f565c05a1d71998b23adf076c712a4e0989a83f2c70dc3",
+    "contractType": {
+      "name": null
+    }
+  }
+}
