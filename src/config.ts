@@ -1,0 +1,83 @@
+import { existsSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import dotenv from 'dotenv'
+import { z } from 'zod'
+import type { Config, DeepPartial } from 'evmdecoder/lib/config.js'
+
+dotenv.config()
+
+const TRUE_FALSE = z.enum(['true', 'false'])
+
+function parseBool(value: string | undefined, defaultValue: boolean): boolean {
+  if (value === undefined) return defaultValue
+  return TRUE_FALSE.parse(value) === 'true'
+}
+
+const EnvSchema = z.object({
+  EVM_RPC_URL: z.string().optional(),
+  EVM_ABI_DIRECTORY: z.string().optional(),
+  EVM_HTTP_TIMEOUT_MS: z.coerce.number().int().positive().optional(),
+  EVM_HTTP_VALIDATE_CERTIFICATE: z.string().optional(),
+  EVM_HTTP_KEEP_ALIVE: z.string().optional(),
+  EVM_HTTP_MAX_SOCKETS: z.coerce.number().int().positive().optional(),
+  EVM_HTTP_MAX_RETRIES: z.coerce.number().int().positive().optional(),
+  EVM_HTTP_MAX_BATCH_SPLITS: z.coerce.number().int().positive().optional(),
+  EVM_CLIENT_MAX_BATCH_SIZE: z.coerce.number().int().positive().optional(),
+  EVM_CLIENT_MAX_BATCH_TIME: z.coerce.number().int().min(0).optional(),
+  EVM_CLIENT_INDIVIDUAL_RECEIPTS: z.string().optional(),
+  EVM_CLIENT_MAX_RETRY_TIME: z.coerce.number().int().positive().optional(),
+  EVM_CLIENT_TRACER_TIMEOUT: z.coerce.number().int().positive().optional(),
+  EVM_CONTRACT_INFO_MAX_CACHE_ENTRIES: z.coerce.number().int().positive().optional(),
+  EVM_EXPERIMENTAL: z.string().optional(),
+  EVM_DECODER_POOL_MAX_ENTRIES: z.coerce.number().int().positive().optional(),
+})
+
+const env = EnvSchema.parse(process.env)
+
+const currentDir = dirname(fileURLToPath(import.meta.url))
+const defaultAbiDir = resolve(currentDir, '../abis')
+const configuredAbiDir = env.EVM_ABI_DIRECTORY?.trim() || defaultAbiDir
+const abiDirectory = existsSync(configuredAbiDir) ? configuredAbiDir : ''
+
+export const appConfig = {
+  defaultRpcUrl: env.EVM_RPC_URL?.trim() || undefined,
+  decoderPoolMaxEntries: env.EVM_DECODER_POOL_MAX_ENTRIES ?? 25,
+}
+
+/**
+ * Base config applied to every EvmDecoder instance.
+ * `eth.url` is injected dynamically per request after rpcUrl resolution.
+ */
+export const decoderBaseConfig: DeepPartial<Config> = {
+  eth: {
+    http: {
+      timeout: env.EVM_HTTP_TIMEOUT_MS ?? 60_000,
+      validateCertificate: parseBool(env.EVM_HTTP_VALIDATE_CERTIFICATE, false),
+      requestKeepAlive: parseBool(env.EVM_HTTP_KEEP_ALIVE, true),
+      maxSockets: env.EVM_HTTP_MAX_SOCKETS ?? 256,
+      maxRetries: env.EVM_HTTP_MAX_RETRIES ?? 10,
+      maxBatchSplits: env.EVM_HTTP_MAX_BATCH_SPLITS ?? 15,
+    },
+    client: {
+      maxBatchSize: env.EVM_CLIENT_MAX_BATCH_SIZE ?? 100,
+      maxBatchTime: env.EVM_CLIENT_MAX_BATCH_TIME ?? 0,
+      individualReceipts: parseBool(env.EVM_CLIENT_INDIVIDUAL_RECEIPTS, true),
+      maxRetryTime: env.EVM_CLIENT_MAX_RETRY_TIME ?? 10_000,
+      tracerTimeout: env.EVM_CLIENT_TRACER_TIMEOUT ?? 100,
+    },
+  },
+  abi: {
+    directory: abiDirectory,
+    searchRecursive: true,
+    abiFileExtension: '.json',
+    fingerprintContracts: true,
+    requireContractMatch: false,
+    decodeAnonymous: true,
+    reconcileStructShapeFromTuples: true,
+  },
+  contractInfo: {
+    maxCacheEntries: env.EVM_CONTRACT_INFO_MAX_CACHE_ENTRIES ?? 25_000,
+  },
+  experimental: parseBool(env.EVM_EXPERIMENTAL, false),
+}
