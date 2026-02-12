@@ -1,4 +1,5 @@
 import type { FastMCP } from '@missionsquad/fastmcp'
+import { UserError } from '@missionsquad/fastmcp'
 import { z } from 'zod'
 import type { EvmDecoder } from 'evmdecoder'
 import { appConfig } from './config.js'
@@ -24,7 +25,7 @@ import {
   GetTransactionSchema,
 } from './schemas.js'
 
-type ToolParams = z.ZodTypeAny
+type ToolParams = z.ZodObject<z.ZodRawShape>
 
 interface DecoderToolDefinition<TParams extends ToolParams> {
   methodName: string
@@ -152,18 +153,54 @@ const decoderTools = [
 export const EVM_DECODER_PUBLIC_METHODS = decoderTools.map((tool) => tool.methodName)
 export const EVM_TOOL_NAMES = decoderTools.map((tool) => tool.name)
 
+/**
+ * Append chain availability to a tool description when multiple chains are
+ * enabled, so the LLM consumer knows which chains it can target.
+ */
+function buildDescription(base: string, enabledChains: readonly string[]): string {
+  if (enabledChains.length <= 1) return base
+  return `${base} Chains: ${enabledChains.join(', ')}.`
+}
+
 export function registerEvmTools(server: FastMCP<undefined>): void {
+  const { enabledChains, chainRpcUrls, defaultRpcUrl } = appConfig
+  const defaultChain = enabledChains[0] ?? 'ethereum'
+
   for (const tool of decoderTools) {
+    // Extend the base schema with an optional `chain` parameter.
+    const chainSchema = z
+      .string()
+      .optional()
+      .describe(
+        `Target EVM chain. Available: ${enabledChains.join(', ')}. Default: ${defaultChain}.`,
+      )
+
+    const extendedParams = (tool.parameters as z.ZodObject<z.ZodRawShape>).extend({
+      chain: chainSchema,
+    })
+
     server.addTool({
       name: tool.name,
-      description: tool.description,
-      parameters: tool.parameters,
+      description: buildDescription(tool.description, enabledChains),
+      parameters: extendedParams,
       execute: async (args, context) => {
         try {
-          const rpcUrl = resolveRpcUrl(context.extraArgs, appConfig.defaultRpcUrl)
+          const { chain: chainArg, ...toolArgs } = args
+          const resolvedChain =
+            typeof chainArg === 'string' && chainArg.trim().length > 0
+              ? chainArg.trim().toLowerCase()
+              : defaultChain
+
+          if (!enabledChains.includes(resolvedChain)) {
+            throw new UserError(
+              `Chain "${resolvedChain}" is not enabled. Available chains: ${enabledChains.join(', ')}.`,
+            )
+          }
+
+          const rpcUrl = resolveRpcUrl(context.extraArgs, resolvedChain, chainRpcUrls, defaultRpcUrl)
           const decoder = await decoderRegistry.getDecoder(rpcUrl)
           const run = tool.run as (decoder: EvmDecoder, args: unknown) => Promise<unknown>
-          const result = await run(decoder, args)
+          const result = await run(decoder, toolArgs)
           const normalized = await normalizeDecodedResponse(decoder, result)
           return stringifyResult(normalized)
         } catch (error) {

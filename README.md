@@ -2,22 +2,40 @@
 
 MCP server for Ethereum Virtual Machine (EVM) RPC APIs, powered by `evmdecoder`.
 
-This server exposes curated EVM read/decoding tools for LLM clients while keeping RPC endpoints hidden from tool schemas.
+This server exposes curated EVM read/decoding tools for LLM clients while keeping RPC endpoints hidden from tool schemas. It supports multiple EVM-compatible blockchains through a single tool surface with a `chain` parameter.
 
 ## Features
 
 - FastMCP stdio server (`mcp-evm`)
+- **Multi-chain support** -- Ethereum, Base (OP Stack L2), and Hedera out of the box
+- Each chain uses a **separate EvmDecoder instance** keyed by RPC URL
+- Chains are configurable via `EVM_CHAINS` env var or auto-detected from `*_RPC_URL` env vars
 - Hidden per-request RPC URL support via `context.extraArgs.rpcUrl`
 - Fallback RPC URL via `EVM_RPC_URL`
 - Per-RPC decoder instance pooling with LRU eviction
-- Curated tool surface (15 tools) to avoid oversized payloads
+- Curated tool surface (13 tools) to avoid oversized payloads
 - Timestamp normalization to human-readable UTC text before returning results
 - Type-safe schemas with strict TypeScript
 - CI build/test and npm publish GitHub Actions
 
+## Supported Chains
+
+| Chain | Chain ID | Env Var | Default RPC |
+|---|---|---|---|
+| Ethereum | 1 | `ETHEREUM_RPC_URL` | -- |
+| Base (Coinbase L2) | 8453 | `BASE_RPC_URL` | -- |
+| Hedera | 295 | `HEDERA_RPC_URL` | -- |
+
+Every tool accepts an optional `chain` parameter (default: first enabled chain, typically `ethereum`).
+Each chain uses a separate `EvmDecoder` instance keyed by its RPC URL.
+
+For chain-specific behavioral differences, unsupported methods, and additional methods that
+could be exposed, see [`CHAIN_SPECIFIC_METHODS.md`](CHAIN_SPECIFIC_METHODS.md).
+
 ## Tool Surface
 
-The server currently exposes these tools:
+The server currently exposes these tools (each accepts an optional `chain` parameter when
+multiple chains are enabled):
 
 - `evm_decode_function_call`
 - `evm_decode_function_call_v2`
@@ -26,8 +44,6 @@ The server currently exposes these tools:
 - `evm_get_slim_block`
 - `evm_get_slim_block_by_hash`
 - `evm_get_full_block`
-- `evm_get_pending_transactions`
-- `evm_get_pending_transaction`
 - `evm_get_transaction`
 - `evm_get_transaction_receipt`
 - `evm_get_internal_transaction`
@@ -39,7 +55,8 @@ Notes:
 
 - `initialize` is not exposed as a tool; decoder initialization is internal.
 - High-volume/batch tools and raw processing utilities are intentionally not exposed.
-- `evm_get_pending_transactions` defaults to `decode: false` to reduce response size.
+- `evm_get_internal_transaction` and `evm_get_internal_transactions_by_block` use `debug_*`
+  RPC methods which are provider-dependent on Base and require `DEBUG_API_ENABLED=true` on Hedera.
 
 ## Sample Data
 
@@ -87,10 +104,11 @@ The server runs over stdio transport.
 
 Each tool call resolves RPC URL in this order:
 
-1. Hidden extra argument: `rpcUrl` (preferred)
-2. Environment fallback: `EVM_RPC_URL`
+1. Hidden extra argument: `rpcUrl` (per-request override, highest priority)
+2. Chain-specific env var (e.g. `BASE_RPC_URL` for chain `base`)
+3. Legacy fallback: `EVM_RPC_URL`
 
-If neither is present, the tool throws a user-facing error.
+If none are present, the tool throws a user-facing error.
 
 Important: `rpcUrl` is intentionally not part of public tool schemas.
 
@@ -100,24 +118,36 @@ Copy `.env.example` to `.env` and set values as needed.
 
 ### Environment Variables
 
-| Variable | Required | Default |
-|---|---|---|
-| `EVM_RPC_URL` | No | unset |
-| `EVM_ABI_DIRECTORY` | No | `../abis` relative to built files |
-| `EVM_HTTP_TIMEOUT_MS` | No | `60000` |
-| `EVM_HTTP_VALIDATE_CERTIFICATE` | No | `false` |
-| `EVM_HTTP_KEEP_ALIVE` | No | `true` |
-| `EVM_HTTP_MAX_SOCKETS` | No | `256` |
-| `EVM_HTTP_MAX_RETRIES` | No | `10` |
-| `EVM_HTTP_MAX_BATCH_SPLITS` | No | `15` |
-| `EVM_CLIENT_MAX_BATCH_SIZE` | No | `100` |
-| `EVM_CLIENT_MAX_BATCH_TIME` | No | `0` |
-| `EVM_CLIENT_INDIVIDUAL_RECEIPTS` | No | `true` |
-| `EVM_CLIENT_MAX_RETRY_TIME` | No | `10000` |
-| `EVM_CLIENT_TRACER_TIMEOUT` | No | `100` |
-| `EVM_CONTRACT_INFO_MAX_CACHE_ENTRIES` | No | `25000` |
-| `EVM_EXPERIMENTAL` | No | `false` |
-| `EVM_DECODER_POOL_MAX_ENTRIES` | No | `25` |
+| Variable | Required | Default | Description |
+|---|---|---|---|
+| `EVM_RPC_URL` | No | unset | Legacy fallback RPC URL (also seeds `ethereum` when `ETHEREUM_RPC_URL` is absent) |
+| `EVM_CHAINS` | No | auto-detect | Comma-separated list of chains to enable (e.g. `ethereum,base,hedera`) |
+| `ETHEREUM_RPC_URL` | No | unset | RPC URL for Ethereum |
+| `BASE_RPC_URL` | No | unset | RPC URL for Base |
+| `HEDERA_RPC_URL` | No | unset | RPC URL for Hedera |
+| `EVM_ABI_DIRECTORY` | No | `../abis` relative to built files | |
+| `EVM_HTTP_TIMEOUT_MS` | No | `60000` | |
+| `EVM_HTTP_VALIDATE_CERTIFICATE` | No | `false` | |
+| `EVM_HTTP_KEEP_ALIVE` | No | `true` | |
+| `EVM_HTTP_MAX_SOCKETS` | No | `256` | |
+| `EVM_HTTP_MAX_RETRIES` | No | `10` | |
+| `EVM_HTTP_MAX_BATCH_SPLITS` | No | `15` | |
+| `EVM_CLIENT_MAX_BATCH_SIZE` | No | `100` | |
+| `EVM_CLIENT_MAX_BATCH_TIME` | No | `0` | |
+| `EVM_CLIENT_INDIVIDUAL_RECEIPTS` | No | `true` | |
+| `EVM_CLIENT_MAX_RETRY_TIME` | No | `10000` | |
+| `EVM_CLIENT_TRACER_TIMEOUT` | No | `100` | |
+| `EVM_CONTRACT_INFO_MAX_CACHE_ENTRIES` | No | `25000` | |
+| `EVM_EXPERIMENTAL` | No | `false` | |
+| `EVM_DECODER_POOL_MAX_ENTRIES` | No | `25` | |
+
+### Chain Auto-Detection
+
+When `EVM_CHAINS` is not set, enabled chains are auto-detected:
+
+1. Any chain whose `*_RPC_URL` env var is set gets enabled.
+2. If only `EVM_RPC_URL` is set (legacy), `ethereum` is enabled.
+3. If nothing is configured, `ethereum` is enabled by default.
 
 ### ABI Directory Behavior
 
@@ -132,12 +162,16 @@ yarn extract:abis
 
 ## Tool Reference
 
+All tools accept an optional `chain?: string` parameter when multiple chains are enabled.
+If omitted, the default chain (first in `EVM_CHAINS` or first auto-detected) is used.
+
 ### `evm_decode_function_call`
 Decode EVM function input.
 
 Parameters:
 - `input: string`
 - `address?: string`
+- `chain?: string`
 
 Sample:
 - [`sample-data/evm_decode_function_call.json`](sample-data/evm_decode_function_call.json)
@@ -194,19 +228,6 @@ Get full block with receipts.
 
 Parameters:
 - `blockNumber: number`
-- `decode?: boolean` (default `true`)
-
-### `evm_get_pending_transactions`
-Get pending transactions; decode is off by default.
-
-Parameters:
-- `decode?: boolean` (default `false`)
-
-### `evm_get_pending_transaction`
-Get one pending transaction by hash.
-
-Parameters:
-- `hash: string`
 - `decode?: boolean` (default `true`)
 
 ### `evm_get_transaction`
@@ -300,7 +321,21 @@ Response normalization also applies two token-optimization/enrichment rules:
 }
 ```
 
-### JSON-RPC `tools/call` using `EVM_RPC_URL` fallback
+### JSON-RPC `tools/call` targeting a specific chain
+
+```json
+{
+  "method": "tools/call",
+  "params": {
+    "name": "evm_get_latest_block_number",
+    "arguments": {
+      "chain": "base"
+    }
+  }
+}
+```
+
+### JSON-RPC `tools/call` using default chain (no `chain` arg)
 
 ```json
 {
@@ -315,10 +350,23 @@ Response normalization also applies two token-optimization/enrichment rules:
 ### FastMCP-style client call
 
 ```ts
+// Ethereum (default chain)
 await client.callTool('evm_get_transaction', {
   hash: '0x...',
   decode: true,
   rpcUrl: 'https://mainnet.infura.io/v3/<key>',
+})
+
+// Base chain
+await client.callTool('evm_get_transaction', {
+  hash: '0x...',
+  decode: true,
+  chain: 'base',
+})
+
+// Hedera
+await client.callTool('evm_get_latest_block_number', {
+  chain: 'hedera',
 })
 ```
 
@@ -371,8 +419,11 @@ npm publish --access public
 
 ## Troubleshooting
 
-### `RPC URL is required...`
-Provide hidden `rpcUrl` in tool arguments or set `EVM_RPC_URL`.
+### `RPC URL is required for chain "..."...`
+Provide hidden `rpcUrl` in tool arguments, set the chain-specific `*_RPC_URL` env var, or set `EVM_RPC_URL`.
+
+### `Chain "..." is not enabled...`
+Add the chain to `EVM_CHAINS` or set its `*_RPC_URL` env var so it auto-detects.
 
 ### ABI directory not found
 If you want local ABI matching, set `EVM_ABI_DIRECTORY` to an existing folder or run `yarn extract:abis`.
