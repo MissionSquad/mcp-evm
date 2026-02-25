@@ -5,6 +5,7 @@ import type { FullBlockResponse, FormattedTransactionResponse } from 'evmdecoder
 import type { FormattedLogEvent } from 'evmdecoder/lib/msgs.js'
 import { appConfig } from './config.js'
 import { EthBlockParser } from './blockparser.js'
+import type { SummarizeOptions } from './blockparser.js'
 import { decoderRegistry } from './decoder-registry.js'
 import { toUserError } from './errors.js'
 import { stringifyResult } from './json.js'
@@ -35,8 +36,8 @@ interface DecoderToolDefinition<TParams extends ToolParams> {
   description: string
   parameters: TParams
   run: (decoder: EvmDecoder, args: z.infer<TParams>) => Promise<unknown>
-  /** When present, the tool supports natural language parsing via `raw=false` (default). */
-  parse?: (result: unknown) => unknown
+  /** When present, the tool supports natural language summarization via `raw=false` (default). */
+  summarize?: (result: unknown, opts: SummarizeOptions) => string
 }
 
 function defineTool<TParams extends ToolParams>(
@@ -73,10 +74,10 @@ const decoderTools = [
     methodName: 'getBlock',
     name: 'evm_get_block',
     description:
-      'Get block with decoded transactions. Returns natural language summaries by default. Set raw=true for full decoded data.',
+      'Get block with decoded transactions. Returns compact natural language summaries by default. WARNING: setting raw=true or onlyContractInteractions=false can produce very large responses.',
     parameters: GetBlockSchema,
     run: async (decoder, args) => decoder.getBlock(args.blockNumber, args.decode),
-    parse: (result) => parser.parseBlock(result as FullBlockResponse),
+    summarize: (result, opts) => parser.summarizeBlock(result as FullBlockResponse, opts),
   }),
   defineTool({
     methodName: 'getSlimBlock',
@@ -96,10 +97,10 @@ const decoderTools = [
     methodName: 'getFullBlock',
     name: 'evm_get_full_block',
     description:
-      'Get full block with receipts. Returns natural language summaries by default. Set raw=true for full decoded data.',
+      'Get full block with receipts. Returns compact natural language summaries by default. WARNING: setting raw=true or onlyContractInteractions=false can produce very large responses.',
     parameters: GetFullBlockSchema,
     run: async (decoder, args) => decoder.getFullBlock(args.blockNumber, args.decode),
-    parse: (result) => parser.parseBlock(result as FullBlockResponse),
+    summarize: (result, opts) => parser.summarizeBlock(result as FullBlockResponse, opts),
   }),
   // defineTool({
   //   methodName: 'getPendingTransactions',
@@ -122,7 +123,7 @@ const decoderTools = [
       'Get transaction by hash. Returns a natural language summary by default. Set raw=true for full decoded data.',
     parameters: GetTransactionSchema,
     run: async (decoder, args) => decoder.getTransaction(args.hash, args.decode),
-    parse: (result) => parser.parseTransaction(result as FormattedTransactionResponse),
+    summarize: (result, opts) => parser.summarizeTransaction(result as FormattedTransactionResponse, opts),
   }),
   defineTool({
     methodName: 'getTransactionReceipt',
@@ -131,7 +132,12 @@ const decoderTools = [
       'Get transaction receipt. Returns natural language action summaries by default. Set raw=true for full decoded data.',
     parameters: GetTransactionReceiptSchema,
     run: async (decoder, args) => decoder.getTransactionReceipt(args.hash, args.decode),
-    parse: (result) => parser.parseLogEvents(result as FormattedLogEvent[]),
+    summarize: (result, opts) => {
+      if (!Array.isArray(result)) {
+        return 'Receipt not available in decoded format. Use decode=true for decoded events.'
+      }
+      return parser.summarizeLogEvents(result as FormattedLogEvent[], opts)
+    },
   }),
   defineTool({
     methodName: 'getInternalTransaction',
@@ -143,7 +149,8 @@ const decoderTools = [
   defineTool({
     methodName: 'getInternalTransactionsByBlock',
     name: 'evm_get_internal_transactions_by_block',
-    description: 'Get internal traces by block number (default decode=true).',
+    description:
+      'Get internal traces by block number (default decode=true). WARNING: can produce very large responses for blocks with many transactions.',
     parameters: GetInternalTransactionsByBlockSchema,
     run: async (decoder, args) =>
       decoder.getInternalTransactionsByBlock(args.blockNumber, args.decode),
@@ -180,12 +187,17 @@ export function registerEvmTools(server: FastMCP<undefined>): void {
           const run = tool.run as (decoder: EvmDecoder, args: unknown) => Promise<unknown>
           const result = await run(decoder, args)
 
-          // When the tool supports parsing and `raw` is not explicitly true,
-          // return natural language summaries instead of the full decoded payload.
-          // Parsing requires decoded data, so skip when decode=false.
+          // When the tool supports summarization and `raw` is not explicitly true,
+          // return a plain-text natural language summary instead of the full payload.
+          // Summarization requires decoded data, so skip when decode=false.
           const argsObj = args as Record<string, unknown>
-          if (tool.parse && argsObj.raw !== true && argsObj.decode !== false) {
-            return stringifyResult(tool.parse(result))
+          if (tool.summarize && argsObj.raw !== true && argsObj.decode !== false) {
+            const opts: SummarizeOptions = {
+              expandAddresses: argsObj.expandAddresses === true,
+              includeZeroAmounts: argsObj.includeZeroAmounts === true,
+              onlyContractInteractions: argsObj.onlyContractInteractions !== false,
+            }
+            return tool.summarize(result, opts)
           }
 
           const normalized = await normalizeDecodedResponse(decoder, result)

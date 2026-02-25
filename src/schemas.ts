@@ -23,7 +23,25 @@ export const GetBlockSchema = z.object({
   raw: z
     .boolean()
     .default(false)
-    .describe('When true, return full decoded data instead of natural language summaries.'),
+    .describe(
+      'WARNING: may produce very large responses for blocks with many transactions. When true, return full decoded data instead of natural language summaries.',
+    ),
+  expandAddresses: z
+    .boolean()
+    .default(false)
+    .describe('When true, show full addresses instead of truncated form.'),
+  includeZeroAmounts: z
+    .boolean()
+    .default(false)
+    .describe(
+      'WARNING: increases response size. When true, include actions with zero token amounts.',
+    ),
+  onlyContractInteractions: z
+    .boolean()
+    .default(true)
+    .describe(
+      'WARNING: setting to false increases response size significantly. When true, only include transactions that interact with contracts.',
+    ),
 })
 
 export const GetSlimBlockSchema = z.object({
@@ -51,7 +69,25 @@ export const GetFullBlockSchema = z.object({
   raw: z
     .boolean()
     .default(false)
-    .describe('When true, return full decoded data instead of natural language summaries.'),
+    .describe(
+      'WARNING: may produce very large responses for blocks with many transactions. When true, return full decoded data instead of natural language summaries.',
+    ),
+  expandAddresses: z
+    .boolean()
+    .default(false)
+    .describe('When true, show full addresses instead of truncated form.'),
+  includeZeroAmounts: z
+    .boolean()
+    .default(false)
+    .describe(
+      'WARNING: increases response size. When true, include actions with zero token amounts.',
+    ),
+  onlyContractInteractions: z
+    .boolean()
+    .default(true)
+    .describe(
+      'WARNING: setting to false increases response size significantly. When true, only include transactions that interact with contracts.',
+    ),
 })
 
 export const GetPendingTransactionsSchema = z.object({
@@ -78,7 +114,19 @@ export const GetTransactionSchema = z.object({
   raw: z
     .boolean()
     .default(false)
-    .describe('When true, return full decoded data instead of natural language summaries.'),
+    .describe(
+      'WARNING: may produce a large response for transactions with many log events. When true, return full decoded data instead of natural language summaries.',
+    ),
+  expandAddresses: z
+    .boolean()
+    .default(false)
+    .describe('When true, show full addresses instead of truncated form.'),
+  includeZeroAmounts: z
+    .boolean()
+    .default(false)
+    .describe(
+      'WARNING: increases response size. When true, include actions with zero token amounts.',
+    ),
 })
 
 export const GetTransactionReceiptSchema = z.object({
@@ -90,7 +138,19 @@ export const GetTransactionReceiptSchema = z.object({
   raw: z
     .boolean()
     .default(false)
-    .describe('When true, return full decoded data instead of natural language summaries.'),
+    .describe(
+      'WARNING: may produce a large response for transactions with many log events. When true, return full decoded data instead of natural language summaries.',
+    ),
+  expandAddresses: z
+    .boolean()
+    .default(false)
+    .describe('When true, show full addresses instead of truncated form.'),
+  includeZeroAmounts: z
+    .boolean()
+    .default(false)
+    .describe(
+      'WARNING: increases response size. When true, include actions with zero token amounts.',
+    ),
 })
 
 export const GetInternalTransactionSchema = z.object({

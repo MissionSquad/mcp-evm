@@ -31,6 +31,12 @@ async function normalizeNode(decoder: EvmDecoder, value: unknown): Promise<unkno
     delete output.input
   }
 
+  // Contract creation transactions (to === null) carry the full bytecode in
+  // `input`. Strip it to avoid blowing up the response payload.
+  if (isContractCreation(output)) {
+    delete output.input
+  }
+
   return output
 }
 
@@ -130,6 +136,15 @@ function isStringArray(value: unknown): value is string[] {
 
 function hasNonNullValue(value: unknown): boolean {
   return value !== undefined && value !== null
+}
+
+function isContractCreation(value: Record<string, unknown>): boolean {
+  return (
+    typeof value.hash === 'string' &&
+    typeof value.nonce === 'number' &&
+    typeof value.input === 'string' &&
+    value.to === null
+  )
 }
 
 function isHexAddress(value: unknown): value is string {

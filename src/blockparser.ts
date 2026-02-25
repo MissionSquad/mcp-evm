@@ -34,8 +34,17 @@ function isContractInfo(
 }
 
 // ==========================================
-// Output Interfaces
+// Options & Output Interfaces
 // ==========================================
+
+export interface SummarizeOptions {
+  /** When true, show full addresses instead of truncated 0x1234...abcd form. */
+  expandAddresses?: boolean
+  /** When true, include actions with zero token amounts in the output. */
+  includeZeroAmounts?: boolean
+  /** When true (default), block summaries only include transactions that interact with contracts. */
+  onlyContractInteractions?: boolean
+}
 
 export interface ParsedAction {
   type: 'TRANSFER' | 'SWAP' | 'APPROVAL' | 'EXECUTION' | 'UNKNOWN'
@@ -81,12 +90,15 @@ export class EthBlockParser {
   /**
    * Parse a full decoded block (from `getBlock` or `getFullBlock` with `decode=true`).
    */
-  public parseBlock(data: FullBlockResponse): {
+  public parseBlock(
+    data: FullBlockResponse,
+    opts?: SummarizeOptions,
+  ): {
     metadata: ParsedBlockMetadata
     transactions: ParsedTransaction[]
   } {
     const metadata = this.parseBlockMetadata(data.block, data.transactions.length)
-    const transactions = data.transactions.map((tx) => this.parseTransaction(tx))
+    const transactions = data.transactions.map((tx) => this.parseTransaction(tx, opts))
     return { metadata, transactions }
   }
 
@@ -94,7 +106,10 @@ export class EthBlockParser {
    * Parse a single decoded transaction (from `getTransaction` with `decode=true`,
    * or an element of `FullBlockResponse.transactions`).
    */
-  public parseTransaction(txData: FormattedTransactionResponse): ParsedTransaction {
+  public parseTransaction(
+    txData: FormattedTransactionResponse,
+    opts?: SummarizeOptions,
+  ): ParsedTransaction {
     const tx = txData.transaction
     const toInfo = tx.toInfo
 
@@ -129,7 +144,7 @@ export class EthBlockParser {
 
     // 2b. Parse Log Events
     for (const log of txData.logEvents) {
-      const action = this.parseLogEvent(log)
+      const action = this.parseLogEvent(log, opts)
       if (action) actions.push(action)
     }
 
@@ -158,20 +173,34 @@ export class EthBlockParser {
    * Parse a single decoded log event into a natural language action.
    * Returns `null` for undecoded logs (no `event` data).
    */
-  public parseLogEvent(log: FormattedLogEvent): ParsedAction | null {
-    if (!log.event) return null
+  public parseLogEvent(
+    log: FormattedLogEvent,
+    opts?: SummarizeOptions,
+  ): ParsedAction | null {
+    if (!log.event) {
+      // Return a basic action for undecoded events so receipts/summaries
+      // are never empty when there are logs present.
+      const contractLabel = log.addressInfo?.contractName ?? this.addr(log.address, opts)
+      const sig =
+        log.topics.length > 0 ? this.truncate(log.topics[0]) : 'no topics'
+      return {
+        type: 'UNKNOWN',
+        contract: contractLabel,
+        description: `Emitted unrecognized event (${sig}) from ${contractLabel}`,
+      }
+    }
 
     const name = log.event.name
     const params = log.event.params
 
     // Resolve contract-level context via type guard
-    const contractInfo = isContractInfo(log.addressInfo) ? log.addressInfo : undefined
-    const tokenSymbol = contractInfo?.properties?.symbol ?? 'Unknown Token'
-    const decimals = contractInfo?.properties?.decimals ?? 18
+    const cInfo = isContractInfo(log.addressInfo) ? log.addressInfo : undefined
+    const tokenSymbol = cInfo?.properties?.symbol ?? 'Unknown Token'
+    const decimals = cInfo?.properties?.decimals ?? 18
     const contractName =
       log.addressInfo?.contractName ??
-      contractInfo?.properties?.name ??
-      this.truncate(log.address)
+      cInfo?.properties?.name ??
+      this.addr(log.address, opts)
 
     try {
       // --- 1. Standard Transfer (ERC20/ERC721) ---
@@ -184,7 +213,7 @@ export class EthBlockParser {
         return {
           type: 'TRANSFER',
           contract: contractName,
-          description: `Transferred ${formattedAmount} ${tokenSymbol} from ${this.truncate(from)} to ${this.truncate(to)}`,
+          description: `Transferred ${formattedAmount} ${tokenSymbol} from ${this.addr(from, opts)} to ${this.addr(to, opts)}`,
           amount: formattedAmount,
           symbol: tokenSymbol,
           from,
@@ -201,7 +230,7 @@ export class EthBlockParser {
         return {
           type: 'APPROVAL',
           contract: contractName,
-          description: `Approved ${this.truncate(spender)} to spend ${formattedAmount} ${tokenSymbol}`,
+          description: `Approved ${this.addr(spender, opts)} to spend ${formattedAmount} ${tokenSymbol}`,
           amount: formattedAmount,
           symbol: tokenSymbol,
         }
@@ -213,7 +242,7 @@ export class EthBlockParser {
         return {
           type: 'EXECUTION',
           contract: contractName || 'Gnosis Safe',
-          description: `Executed transaction via module: ${this.truncate(module)}`,
+          description: `Executed transaction via module: ${this.addr(module, opts)}`,
           from: module,
         }
       }
@@ -227,10 +256,10 @@ export class EthBlockParser {
         const amount1 = this.toSigned256(rawAmt1)
 
         // Resolve pair token info from ContractInfo.properties (TokenPair shape)
-        const sym0 = contractInfo?.properties?.token0?.info?.properties?.symbol ?? 'Token0'
-        const dec0 = contractInfo?.properties?.token0?.info?.properties?.decimals ?? 18
-        const sym1 = contractInfo?.properties?.token1?.info?.properties?.symbol ?? 'Token1'
-        const dec1 = contractInfo?.properties?.token1?.info?.properties?.decimals ?? 18
+        const sym0 = cInfo?.properties?.token0?.info?.properties?.symbol ?? 'Token0'
+        const dec0 = cInfo?.properties?.token0?.info?.properties?.decimals ?? 18
+        const sym1 = cInfo?.properties?.token1?.info?.properties?.symbol ?? 'Token1'
+        const dec1 = cInfo?.properties?.token1?.info?.properties?.decimals ?? 18
 
         let desc = ''
         let inAmt = ''
@@ -278,7 +307,7 @@ export class EthBlockParser {
         return {
           type: 'SWAP',
           contract: contractName,
-          description: `Aggregator Swap: ${this.formatTokenValue(spent, 0)} (Raw) of ${this.truncate(srcToken)} for ${this.formatTokenValue(ret, 0)} (Raw) of ${this.truncate(dstToken)}`,
+          description: `Aggregator Swap: ${this.formatTokenValue(spent, 0)} (Raw) of ${this.addr(srcToken, opts)} for ${this.formatTokenValue(ret, 0)} (Raw) of ${this.addr(dstToken, opts)}`,
           inputAmount: this.scalarToString(spent) ?? '',
           inputToken: srcToken,
           outputAmount: this.scalarToString(ret) ?? '',
@@ -291,7 +320,7 @@ export class EthBlockParser {
         .map((p) => {
           let displayVal = this.scalarToString(p.value) ?? JSON.stringify(p.value)
           if (displayVal.startsWith('0x') && displayVal.length === 42) {
-            displayVal = this.truncate(displayVal)
+            displayVal = this.addr(displayVal, opts)
           }
           if (/^\d{15,}$/.test(displayVal)) {
             displayVal = displayVal.slice(0, 6) + '...'
@@ -318,13 +347,148 @@ export class EthBlockParser {
   /**
    * Parse multiple log events (e.g. from `getTransactionReceipt` with `decode=true`).
    */
-  public parseLogEvents(logs: FormattedLogEvent[]): ParsedAction[] {
+  public parseLogEvents(
+    logs: FormattedLogEvent[],
+    opts?: SummarizeOptions,
+  ): ParsedAction[] {
     const actions: ParsedAction[] = []
     for (const log of logs) {
-      const action = this.parseLogEvent(log)
+      const action = this.parseLogEvent(log, opts)
       if (action) actions.push(action)
     }
     return actions
+  }
+
+  // ==========================================
+  // Text Summarizers (plain-text output for LLM tools)
+  // ==========================================
+
+  /**
+   * Summarize a full decoded block as plain text with actions nested under
+   * each transaction.
+   */
+  public summarizeBlock(data: FullBlockResponse, opts?: SummarizeOptions): string {
+    const metadata = this.parseBlockMetadata(data.block, data.transactions.length)
+    const onlyContracts = opts?.onlyContractInteractions !== false
+
+    const lines: string[] = []
+    lines.push(
+      `Block ${metadata.number ?? 'pending'} | ${this.formatDate(metadata.timestamp)} | Gas: ${metadata.gasUsageRatio} | ${metadata.txCount} transactions`,
+    )
+
+    let txIdx = 0
+    for (const txData of data.transactions) {
+      // Filter: skip simple EOA-to-EOA transfers when onlyContractInteractions
+      if (onlyContracts && !this.isContractInteraction(txData)) continue
+
+      txIdx++
+      const tx = this.parseTransaction(txData, opts)
+      const actions = this.filterActions(tx.actions, opts)
+      const tag = tx.status === 'success' ? 'OK' : tx.status === 'failed' ? 'FAIL' : '??'
+
+      lines.push('')
+      lines.push(`${txIdx}. [${tag}] ${this.addr(tx.hash, opts)}: ${tx.summary}`)
+      for (const action of actions) {
+        lines.push(`   - ${action.description}`)
+      }
+    }
+
+    return lines.join('\n')
+  }
+
+  /**
+   * Summarize a single decoded transaction as plain text.
+   */
+  public summarizeTransaction(
+    txData: FormattedTransactionResponse,
+    opts?: SummarizeOptions,
+  ): string {
+    const parsed = this.parseTransaction(txData, opts)
+    const raw = txData.transaction
+    const actions = this.filterActions(parsed.actions, opts)
+
+    const statusLabel =
+      parsed.status === 'success' ? 'Success' : parsed.status === 'failed' ? 'Failed' : 'Unknown'
+
+    const lines: string[] = []
+
+    // Line 1: Hash, status, time
+    lines.push(
+      `Transaction ${this.addr(parsed.hash, opts)} | ${statusLabel} | ${this.formatDate(parsed.timestamp)}`,
+    )
+
+    // Line 2: Value + Gas
+    const metaParts: string[] = []
+    const nativeValue = this.safeBigInt(raw.value)
+    if (nativeValue > 0n) {
+      metaParts.push(`Value: ${this.formatWei(nativeValue)} ETH`)
+    }
+    const gasUsed = Number(raw.gasUsed)
+    const gasLimit = Number(raw.gas)
+    if (gasUsed > 0) {
+      const pct =
+        gasLimit > 0 ? ` of ${gasLimit} (${((gasUsed / gasLimit) * 100).toFixed(1)}%)` : ''
+      metaParts.push(`Gas: ${gasUsed}${pct}`)
+    }
+    if (metaParts.length > 0) {
+      lines.push(metaParts.join(' | '))
+    }
+
+    // Line 3: Summary with contract type info
+    let summaryLine = parsed.summary
+    if (parsed.contractType) {
+      summaryLine += ` (${parsed.contractType}`
+      if (parsed.proxyImplementation) {
+        summaryLine += `, proxy: ${this.addr(parsed.proxyImplementation, opts)}`
+      }
+      summaryLine += ')'
+    }
+    lines.push(summaryLine)
+
+    // Line 4: Function call params (if decoded)
+    if (raw.call && raw.call.params.length > 0) {
+      lines.push(`  ${this.formatCallParams(raw.call.params, opts)}`)
+    }
+
+    // Line 5: Contract creation
+    if (raw.contractAddress) {
+      const cName = raw.contractAddressInfo?.contractName ?? ''
+      const label = cName ? `${cName} at ` : ''
+      lines.push(`Deployed ${label}${this.addr(raw.contractAddress, opts)}`)
+    }
+
+    // Line 6: From / To
+    lines.push(
+      `From ${this.addr(parsed.initiator, opts)} to ${parsed.interactedWith === 'Contract Deployment' ? 'Contract Deployment' : this.addr(parsed.interactedWith, opts)}`,
+    )
+
+    // Actions
+    if (actions.length > 0) {
+      lines.push('Actions:')
+      for (const action of actions) {
+        lines.push(`- ${action.description}`)
+      }
+    }
+
+    return lines.join('\n')
+  }
+
+  /**
+   * Summarize a single decoded log event as plain text.
+   */
+  public summarizeLogEvent(log: FormattedLogEvent, opts?: SummarizeOptions): string {
+    const action = this.parseLogEvent(log, opts)
+    if (!action) return `Undecoded log from ${this.addr(log.address, opts)}`
+    return action.description
+  }
+
+  /**
+   * Summarize multiple log events as plain text (e.g. from a transaction receipt).
+   */
+  public summarizeLogEvents(logs: FormattedLogEvent[], opts?: SummarizeOptions): string {
+    const actions = this.filterActions(this.parseLogEvents(logs, opts), opts)
+    if (actions.length === 0) return 'No decoded events.'
+    return actions.map((a) => `- ${a.description}`).join('\n')
   }
 
   // ==========================================
@@ -373,6 +537,69 @@ export class EthBlockParser {
     if (transfers.length > 1) return `Transferred ${transfers.length} assets`
 
     return 'Executed Transaction'
+  }
+
+  /**
+   * Determine if a transaction interacts with a contract (vs simple EOA-to-EOA).
+   */
+  private isContractInteraction(txData: FormattedTransactionResponse): boolean {
+    const tx = txData.transaction
+    // Contract creation
+    if (tx.to === null) return true
+    // Has call data beyond bare 0x
+    if (tx.input && tx.input.length > 2) return true
+    // Target is known to be a contract
+    if (tx.toInfo?.isContract) return true
+    return false
+  }
+
+  /**
+   * Filter actions based on summarize options.
+   * - `includeZeroAmounts=false` (default): strip actions with a zero amount.
+   */
+  private filterActions(actions: ParsedAction[], opts?: SummarizeOptions): ParsedAction[] {
+    if (opts?.includeZeroAmounts) return actions
+    return actions.filter((a) => !this.isZeroAmount(a))
+  }
+
+  private isZeroAmount(action: ParsedAction): boolean {
+    if (!action.amount) return false
+    return /^0(\.0+)?$/.test(action.amount)
+  }
+
+  /**
+   * Format an address — full when `expandAddresses` is set, truncated otherwise.
+   */
+  private addr(str: string, opts?: SummarizeOptions): string {
+    return opts?.expandAddresses ? str : this.truncate(str)
+  }
+
+  /**
+   * Format decoded function call parameters as a compact single-line string.
+   * Shows up to 4 params; truncates addresses and long values.
+   */
+  private formatCallParams(
+    params: ReadonlyArray<{ name?: string; type: string; value: Value | DecodedStruct }>,
+    opts?: SummarizeOptions,
+  ): string {
+    if (params.length === 0) return ''
+
+    const maxParams = 4
+    const displayed = params.slice(0, maxParams).map((p) => {
+      const label = p.name ?? p.type
+      let val = this.scalarToString(p.value)
+      if (val === undefined) val = '(...)'
+      if (val.startsWith('0x') && val.length === 42) {
+        val = this.addr(val, opts)
+      }
+      if (val.length > 20) {
+        val = val.slice(0, 17) + '...'
+      }
+      return `${label}=${val}`
+    })
+
+    const suffix = params.length > maxParams ? `, (+${params.length - maxParams} more)` : ''
+    return displayed.join(', ') + suffix
   }
 
   /**
@@ -432,6 +659,11 @@ export class EthBlockParser {
     if (!Number.isNaN(num)) return new Date(num * 1000)
     const d = new Date(timestamp)
     return Number.isNaN(d.getTime()) ? null : d
+  }
+
+  private formatDate(date: Date | null): string {
+    if (!date) return 'Unknown time'
+    return date.toISOString().replace('T', ' ').replace('Z', ' UTC')
   }
 
   private formatWei(value: bigint): string {
