@@ -1,7 +1,10 @@
 import type { FastMCP } from '@missionsquad/fastmcp'
 import { z } from 'zod'
 import type { EvmDecoder } from 'evmdecoder'
+import type { FullBlockResponse, FormattedTransactionResponse } from 'evmdecoder'
+import type { FormattedLogEvent } from 'evmdecoder/lib/msgs.js'
 import { appConfig } from './config.js'
+import { EthBlockParser } from './blockparser.js'
 import { decoderRegistry } from './decoder-registry.js'
 import { toUserError } from './errors.js'
 import { stringifyResult } from './json.js'
@@ -32,6 +35,8 @@ interface DecoderToolDefinition<TParams extends ToolParams> {
   description: string
   parameters: TParams
   run: (decoder: EvmDecoder, args: z.infer<TParams>) => Promise<unknown>
+  /** When present, the tool supports natural language parsing via `raw=false` (default). */
+  parse?: (result: unknown) => unknown
 }
 
 function defineTool<TParams extends ToolParams>(
@@ -39,6 +44,8 @@ function defineTool<TParams extends ToolParams>(
 ): DecoderToolDefinition<TParams> {
   return definition
 }
+
+const parser = new EthBlockParser()
 
 const decoderTools = [
   defineTool({
@@ -65,9 +72,11 @@ const decoderTools = [
   defineTool({
     methodName: 'getBlock',
     name: 'evm_get_block',
-    description: 'Get block with decoded transactions (default decode=true).',
+    description:
+      'Get block with decoded transactions. Returns natural language summaries by default. Set raw=true for full decoded data.',
     parameters: GetBlockSchema,
     run: async (decoder, args) => decoder.getBlock(args.blockNumber, args.decode),
+    parse: (result) => parser.parseBlock(result as FullBlockResponse),
   }),
   defineTool({
     methodName: 'getSlimBlock',
@@ -86,9 +95,11 @@ const decoderTools = [
   defineTool({
     methodName: 'getFullBlock',
     name: 'evm_get_full_block',
-    description: 'Get full block with receipts (default decode=true).',
+    description:
+      'Get full block with receipts. Returns natural language summaries by default. Set raw=true for full decoded data.',
     parameters: GetFullBlockSchema,
     run: async (decoder, args) => decoder.getFullBlock(args.blockNumber, args.decode),
+    parse: (result) => parser.parseBlock(result as FullBlockResponse),
   }),
   // defineTool({
   //   methodName: 'getPendingTransactions',
@@ -107,16 +118,20 @@ const decoderTools = [
   defineTool({
     methodName: 'getTransaction',
     name: 'evm_get_transaction',
-    description: 'Get transaction by hash (default decode=true).',
+    description:
+      'Get transaction by hash. Returns a natural language summary by default. Set raw=true for full decoded data.',
     parameters: GetTransactionSchema,
     run: async (decoder, args) => decoder.getTransaction(args.hash, args.decode),
+    parse: (result) => parser.parseTransaction(result as FormattedTransactionResponse),
   }),
   defineTool({
     methodName: 'getTransactionReceipt',
     name: 'evm_get_transaction_receipt',
-    description: 'Get transaction receipt (default decode=true).',
+    description:
+      'Get transaction receipt. Returns natural language action summaries by default. Set raw=true for full decoded data.',
     parameters: GetTransactionReceiptSchema,
     run: async (decoder, args) => decoder.getTransactionReceipt(args.hash, args.decode),
+    parse: (result) => parser.parseLogEvents(result as FormattedLogEvent[]),
   }),
   defineTool({
     methodName: 'getInternalTransaction',
@@ -164,6 +179,15 @@ export function registerEvmTools(server: FastMCP<undefined>): void {
           const decoder = await decoderRegistry.getDecoder(rpcUrl)
           const run = tool.run as (decoder: EvmDecoder, args: unknown) => Promise<unknown>
           const result = await run(decoder, args)
+
+          // When the tool supports parsing and `raw` is not explicitly true,
+          // return natural language summaries instead of the full decoded payload.
+          // Parsing requires decoded data, so skip when decode=false.
+          const argsObj = args as Record<string, unknown>
+          if (tool.parse && argsObj.raw !== true && argsObj.decode !== false) {
+            return stringifyResult(tool.parse(result))
+          }
+
           const normalized = await normalizeDecodedResponse(decoder, result)
           return stringifyResult(normalized)
         } catch (error) {

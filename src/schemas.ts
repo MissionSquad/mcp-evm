@@ -20,6 +20,10 @@ export const GetBlockSchema = z.object({
     .boolean()
     .default(true)
     .describe('When true, return decoded transactions and log events.'),
+  raw: z
+    .boolean()
+    .default(false)
+    .describe('When true, return full decoded data instead of natural language summaries.'),
 })
 
 export const GetSlimBlockSchema = z.object({
@@ -44,6 +48,10 @@ export const GetFullBlockSchema = z.object({
     .boolean()
     .default(true)
     .describe('When true, return decoded transactions and log events.'),
+  raw: z
+    .boolean()
+    .default(false)
+    .describe('When true, return full decoded data instead of natural language summaries.'),
 })
 
 export const GetPendingTransactionsSchema = z.object({
@@ -67,6 +75,10 @@ export const GetTransactionSchema = z.object({
     .boolean()
     .default(true)
     .describe('When true, return decoded transaction and decoded log events.'),
+  raw: z
+    .boolean()
+    .default(false)
+    .describe('When true, return full decoded data instead of natural language summaries.'),
 })
 
 export const GetTransactionReceiptSchema = z.object({
@@ -75,6 +87,10 @@ export const GetTransactionReceiptSchema = z.object({
     .boolean()
     .default(true)
     .describe('When true, return decoded log events instead of raw receipt shape.'),
+  raw: z
+    .boolean()
+    .default(false)
+    .describe('When true, return full decoded data instead of natural language summaries.'),
 })
 
 export const GetInternalTransactionSchema = z.object({
