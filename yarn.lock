@@ -1928,10 +1928,10 @@ eventsource@^4.0.0:
   dependencies:
     eventsource-parser "^3.0.1"
 
-evmdecoder@^0.0.69:
-  version "0.0.69"
-  resolved "https://registry.yarnpkg.com/evmdecoder/-/evmdecoder-0.0.69.tgz#73921b5b58053d54af225f69501cdfc4202f5e00"
-  integrity sha512-A3m6DbCVL+C5ISy5azJpXDQ6vMSmRqBnlK9QBI3wmiGCtjY0Swsw9kcArLC4kqLpy1v613wrBv+JBphkL5ou1g==
+evmdecoder@^0.0.71:
+  version "0.0.71"
+  resolved "https://registry.npmjs.org/evmdecoder/-/evmdecoder-0.0.71.tgz#bea916ad84d0aebc139799cdb303b62b8e039dde"
+  integrity sha512-YDFOm9WPXG5TNsbo8aDvW6sk2JeB5oAOLJXiEu7SduYPeP/Wr1zlqTSQGGYZ0/9pUE52B8o3maOTXcm6jxieug==
   dependencies:
     "@splunkdlt/async-tasks" "^1.1.0"
     "@splunkdlt/cache" "^1.0.3"
